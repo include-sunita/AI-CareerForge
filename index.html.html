@@ -1,0 +1,682 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --forge-bg: #0a0a0f;
+    --forge-surface: #111118;
+    --forge-card: #16161f;
+    --forge-border: rgba(255,255,255,0.07);
+    --forge-accent: #f5a623;
+    --forge-accent2: #7c3aed;
+    --forge-text: #f0eff8;
+    --forge-muted: #8b8a9e;
+    --forge-success: #22c55e;
+    --forge-danger: #ef4444;
+    --forge-info: #3b82f6;
+  }
+
+  #forge-root {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--forge-bg);
+    color: var(--forge-text);
+    min-height: 600px;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .forge-bg-grid {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .forge-bg-glow {
+    position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(124,58,237,0.12) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .forge-inner { position: relative; z-index: 1; padding: 2rem 2rem 3rem; }
+
+  .forge-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 2rem;
+  }
+  .forge-logo {
+    width: 36px; height: 36px; background: var(--forge-accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; color: #0a0a0f; font-size: 16px;
+  }
+  .forge-brand { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--forge-text); }
+  .forge-brand span { color: var(--forge-accent); }
+  .forge-badge {
+    margin-left: auto; background: rgba(245,166,35,0.12); border: 0.5px solid rgba(245,166,35,0.3);
+    border-radius: 20px; padding: 4px 12px; font-size: 11px; color: var(--forge-accent); letter-spacing: 0.05em;
+    text-transform: uppercase; font-weight: 500;
+  }
+
+  .forge-step { display: none; animation: fadeUp 0.4s ease both; }
+  .forge-step.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--forge-accent); font-weight: 500; margin-bottom: 0.75rem;
+  }
+  .step-title {
+    font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800;
+    line-height: 1.2; margin-bottom: 0.5rem; color: var(--forge-text);
+  }
+  .step-sub {
+    font-size: 14px; color: var(--forge-muted); line-height: 1.6; margin-bottom: 1.75rem;
+  }
+
+  .forge-progress-bar {
+    height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px;
+    margin-bottom: 2rem; overflow: hidden;
+  }
+  .forge-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--forge-accent2), var(--forge-accent));
+    border-radius: 2px; transition: width 0.5s ease;
+  }
+
+  .question-card {
+    background: var(--forge-card); border: 0.5px solid var(--forge-border);
+    border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+  }
+  .question-text {
+    font-size: 14px; color: var(--forge-muted); margin-bottom: 0.75rem; font-weight: 500;
+  }
+
+  .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-btn {
+    background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px 14px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; color: var(--forge-text); cursor: pointer; text-align: left;
+    transition: all 0.2s; line-height: 1.4;
+  }
+  .option-btn:hover { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.4); }
+  .option-btn.selected { background: rgba(124,58,237,0.18); border-color: var(--forge-accent2); color: #c4b5fd; }
+
+  .text-input {
+    width: 100%; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 10px 14px; color: var(--forge-text);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; resize: vertical; min-height: 80px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: rgba(124,58,237,0.5); }
+  .text-input::placeholder { color: var(--forge-muted); }
+
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-chip {
+    background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 6px 14px; font-size: 12px; color: var(--forge-muted);
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .skill-chip:hover { border-color: var(--forge-accent); color: var(--forge-accent); }
+  .skill-chip.selected { background: rgba(245,166,35,0.12); border-color: var(--forge-accent); color: var(--forge-accent); }
+
+  .forge-btn-primary {
+    background: var(--forge-accent); color: #0a0a0f; border: none;
+    border-radius: 10px; padding: 12px 28px; font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 1.5rem;
+  }
+  .forge-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,166,35,0.25); }
+  .forge-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .forge-btn-ghost {
+    background: transparent; color: var(--forge-muted); border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 12px 20px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .forge-btn-ghost:hover { border-color: rgba(255,255,255,0.25); color: var(--forge-text); }
+
+  .analyzing-screen { text-align: center; padding: 3rem 1rem; }
+  .analyzing-ring {
+    width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1.5rem;
+    border: 2px solid rgba(124,58,237,0.2);
+    border-top-color: var(--forge-accent2);
+    animation: spin 1s linear infinite;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .analyzing-inner { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--forge-accent); }
+  .analyzing-steps { text-align: left; max-width: 320px; margin: 1.5rem auto 0; }
+  .astep { font-size: 13px; color: var(--forge-muted); padding: 5px 0; display: flex; gap: 8px; align-items: center; }
+  .astep.done { color: var(--forge-success); }
+  .astep.active { color: var(--forge-text); }
+
+  .score-ring-wrap { display: flex; justify-content: center; margin: 1rem 0 2rem; }
+  .score-ring-svg { overflow: visible; }
+
+  .score-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .dim-card {
+    background: var(--forge-card); border: 0.5px solid var(--forge-border);
+    border-radius: 12px; padding: 1rem;
+  }
+  .dim-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--forge-muted); margin-bottom: 4px; }
+  .dim-score { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .dim-bar-wrap { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .dim-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  .dim-tip { font-size: 11px; color: var(--forge-muted); margin-top: 6px; line-height: 1.4; }
+
+  .action-list { list-style: none; margin-bottom: 1.5rem; }
+  .action-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(255,255,255,0.02); margin-bottom: 6px;
+    border-left: 2px solid transparent;
+  }
+  .action-item.high { border-left-color: var(--forge-danger); }
+  .action-item.med { border-left-color: var(--forge-accent); }
+  .action-item.low { border-left-color: var(--forge-success); }
+  .action-priority { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; margin-top: 1px; }
+  .high .action-priority { color: var(--forge-danger); }
+  .med .action-priority { color: var(--forge-accent); }
+  .low .action-priority { color: var(--forge-success); }
+  .action-text { font-size: 13px; color: var(--forge-muted); line-height: 1.5; }
+  .action-text strong { color: var(--forge-text); font-weight: 500; }
+
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 500; margin-bottom: 1rem;
+  }
+  .level-badge.beginner { background: rgba(239,68,68,0.12); color: #fca5a5; border: 0.5px solid rgba(239,68,68,0.3); }
+  .level-badge.intermediate { background: rgba(245,166,35,0.12); color: var(--forge-accent); border: 0.5px solid rgba(245,166,35,0.3); }
+  .level-badge.advanced { background: rgba(34,197,94,0.12); color: #86efac; border: 0.5px solid rgba(34,197,94,0.3); }
+
+  .results-share {
+    display: flex; gap: 8px; margin-top: 1.5rem; flex-wrap: wrap;
+  }
+
+  .timer-chip {
+    position: absolute; top: 2rem; right: 2rem;
+    background: rgba(245,166,35,0.08); border: 0.5px solid rgba(245,166,35,0.2);
+    border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--forge-accent);
+    font-family: 'Syne', sans-serif; font-weight: 700; z-index: 2;
+  }
+
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .forge-select {
+    background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 10px 14px; color: var(--forge-text);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; width: 100%;
+    appearance: none;
+  }
+  .forge-select option { background: #16161f; }
+  .forge-input {
+    background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 10px 14px; color: var(--forge-text);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; width: 100%;
+  }
+  .forge-input:focus, .forge-select:focus { border-color: rgba(124,58,237,0.5); }
+  .forge-input::placeholder { color: var(--forge-muted); }
+  .field-label { font-size: 11px; color: var(--forge-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+</style>
+
+<div id="forge-root">
+  <div class="forge-bg-grid"></div>
+  <div class="forge-bg-glow"></div>
+  <div class="forge-inner">
+    <div class="forge-header">
+      <div class="forge-logo">CF</div>
+      <div class="forge-brand">Career<span>Forge</span></div>
+      <div class="forge-badge" id="timer-badge">⏱ 0:00</div>
+    </div>
+
+    <div class="forge-progress-bar">
+      <div class="forge-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- Step 0: Intro -->
+    <div class="forge-step active" id="step-0">
+      <div class="step-label">AI Interview Readiness Engine</div>
+      <div class="step-title">Know where you<br>stand. Fix it fast.</div>
+      <div class="step-sub">Answer 8 quick questions. Our AI analyzes your profile across 4 dimensions and gives you a precise readiness score with a personalised action plan — in under 2 minutes.</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.75rem;">
+        <div class="question-card" style="margin:0; padding:1rem;">
+          <div style="font-size:20px; margin-bottom:6px;">🎯</div>
+          <div style="font-size:12px; font-weight:500; color:var(--forge-text); margin-bottom:3px;">Technical Skills</div>
+          <div style="font-size:11px; color:var(--forge-muted);">DSA, projects, stack depth</div>
+        </div>
+        <div class="question-card" style="margin:0; padding:1rem;">
+          <div style="font-size:20px; margin-bottom:6px;">📄</div>
+          <div style="font-size:12px; font-weight:500; color:var(--forge-text); margin-bottom:3px;">Resume & Portfolio</div>
+          <div style="font-size:11px; color:var(--forge-muted);">Clarity, impact, visibility</div>
+        </div>
+        <div class="question-card" style="margin:0; padding:1rem;">
+          <div style="font-size:20px; margin-bottom:6px;">🗣️</div>
+          <div style="font-size:12px; font-weight:500; color:var(--forge-text); margin-bottom:3px;">Communication</div>
+          <div style="font-size:11px; color:var(--forge-muted);">Clarity, confidence, structure</div>
+        </div>
+      </div>
+      <button class="forge-btn-primary" onclick="startAssessment()">
+        Start My Assessment <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Step 1: Profile basics -->
+    <div class="forge-step" id="step-1">
+      <div class="step-label">Step 1 of 4 — Your Profile</div>
+      <div class="step-title">Quick profile snapshot</div>
+      <div class="step-sub">Tell us where you are — takes 20 seconds.</div>
+      <div class="question-card">
+        <div class="input-row">
+          <div>
+            <div class="field-label">Target Role</div>
+            <select class="forge-select" id="target-role">
+              <option value="">Select role...</option>
+              <option>Software Engineer (SWE)</option>
+              <option>Data Scientist / ML Engineer</option>
+              <option>Product Manager</option>
+              <option>Frontend Developer</option>
+              <option>Backend Developer</option>
+              <option>Full Stack Developer</option>
+              <option>DevOps / Cloud Engineer</option>
+              <option>Data Analyst</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Year of Study / Experience</div>
+            <select class="forge-select" id="year-level">
+              <option value="">Select...</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>Final Year</option>
+              <option>Recent Graduate</option>
+              <option>1-2 Years Experience</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div class="field-label">Primary Tech Stack / Domain</div>
+          <input class="forge-input" id="tech-stack" placeholder="e.g. Python, React, Java, Machine Learning..." />
+        </div>
+        <div>
+          <div class="field-label">Target Company Type</div>
+          <div class="option-grid">
+            <button class="option-btn" onclick="selectSingle(this, 'company-type')">FAANG / Top Tier</button>
+            <button class="option-btn" onclick="selectSingle(this, 'company-type')">Mid-size Product Co.</button>
+            <button class="option-btn" onclick="selectSingle(this, 'company-type')">Startup</button>
+            <button class="option-btn" onclick="selectSingle(this, 'company-type')">Any / Open</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="forge-btn-ghost" onclick="goStep(0)">Back</button>
+        <button class="forge-btn-primary" onclick="goStep(2)" style="margin-top:0;">Continue <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 2: Technical -->
+    <div class="forge-step" id="step-2">
+      <div class="step-label">Step 2 of 4 — Technical Readiness</div>
+      <div class="step-title">Technical depth check</div>
+      <div class="step-sub">How prepared are you technically?</div>
+
+      <div class="question-card">
+        <div class="question-text">How confident are you with Data Structures & Algorithms?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectSingle(this,'dsa-conf')">Just started learning</button>
+          <button class="option-btn" onclick="selectSingle(this,'dsa-conf')">Basics done, some practice</button>
+          <button class="option-btn" onclick="selectSingle(this,'dsa-conf')">Solved 100+ LeetCode</button>
+          <button class="option-btn" onclick="selectSingle(this,'dsa-conf')">Solved 300+ / Competitive</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-text">How many real projects have you built end-to-end?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectSingle(this,'projects')">None yet</button>
+          <button class="option-btn" onclick="selectSingle(this,'projects')">1 — tutorial-based</button>
+          <button class="option-btn" onclick="selectSingle(this,'projects')">2–3 original projects</button>
+          <button class="option-btn" onclick="selectSingle(this,'projects')">4+ deployed projects</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-text">Which skills do you have? (select all that apply)</div>
+        <div class="skills-grid" id="skills-multi">
+          <button class="skill-chip" onclick="toggleChip(this)">System Design basics</button>
+          <button class="skill-chip" onclick="toggleChip(this)">REST APIs</button>
+          <button class="skill-chip" onclick="toggleChip(this)">Git & GitHub</button>
+          <button class="skill-chip" onclick="toggleChip(this)">SQL / Databases</button>
+          <button class="skill-chip" onclick="toggleChip(this)">Cloud (AWS/GCP/Azure)</button>
+          <button class="skill-chip" onclick="toggleChip(this)">CI/CD / DevOps</button>
+          <button class="skill-chip" onclick="toggleChip(this)">Testing / TDD</button>
+          <button class="skill-chip" onclick="toggleChip(this)">Docker / Containers</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="forge-btn-ghost" onclick="goStep(1)">Back</button>
+        <button class="forge-btn-primary" onclick="goStep(3)" style="margin-top:0;">Continue <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 3: Resume + Comms -->
+    <div class="forge-step" id="step-3">
+      <div class="step-label">Step 3 of 4 — Resume & Communication</div>
+      <div class="step-title">Resume & soft skills</div>
+      <div class="step-sub">Two critical dimensions recruiters evaluate.</div>
+
+      <div class="question-card">
+        <div class="question-text">How would you rate your resume right now?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectSingle(this,'resume-q')">Don't have one yet</button>
+          <button class="option-btn" onclick="selectSingle(this,'resume-q')">Have one, not reviewed</button>
+          <button class="option-btn" onclick="selectSingle(this,'resume-q')">Peer-reviewed once</button>
+          <button class="option-btn" onclick="selectSingle(this,'resume-q')">Reviewed by professionals</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-text">Does your resume use quantified impact (numbers, metrics)?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectSingle(this,'resume-metrics')">No metrics at all</button>
+          <button class="option-btn" onclick="selectSingle(this,'resume-metrics')">1–2 bullet points</button>
+          <button class="option-btn" onclick="selectSingle(this,'resume-metrics')">Most bullets quantified</button>
+          <button class="option-btn" onclick="selectSingle(this,'resume-metrics')">All bullets have impact #s</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-text">How comfortable are you explaining your projects in an interview?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectSingle(this,'comm-conf')">I freeze up / not practised</button>
+          <button class="option-btn" onclick="selectSingle(this,'comm-conf')">Can explain but ramble</button>
+          <button class="option-btn" onclick="selectSingle(this,'comm-conf')">Clear but need structure</button>
+          <button class="option-btn" onclick="selectSingle(this,'comm-conf')">STAR method — confident</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-text">Have you done any mock interviews?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectSingle(this,'mock')">None</button>
+          <button class="option-btn" onclick="selectSingle(this,'mock')">Self-practice only</button>
+          <button class="option-btn" onclick="selectSingle(this,'mock')">1–2 with a friend</button>
+          <button class="option-btn" onclick="selectSingle(this,'mock')">3+ structured mocks</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="forge-btn-ghost" onclick="goStep(2)">Back</button>
+        <button class="forge-btn-primary" onclick="runAnalysis()" style="margin-top:0;">Analyse My Profile <i class="ti ti-sparkles" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 4: Analyzing -->
+    <div class="forge-step" id="step-4">
+      <div class="analyzing-screen">
+        <div class="analyzing-ring">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="15" y="20" text-anchor="middle" font-family="Syne" font-weight="800" font-size="14" fill="#f5a623">AI</text>
+          </svg>
+        </div>
+        <div style="font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:6px;">Analysing your profile...</div>
+        <div style="font-size:13px; color:var(--forge-muted);">Comparing against 1,000+ candidate profiles</div>
+        <div class="analyzing-steps" id="analysis-steps">
+          <div class="astep" id="as-1"><i class="ti ti-circle" aria-hidden="true"></i> Scoring technical readiness</div>
+          <div class="astep" id="as-2"><i class="ti ti-circle" aria-hidden="true"></i> Evaluating resume strength</div>
+          <div class="astep" id="as-3"><i class="ti ti-circle" aria-hidden="true"></i> Assessing communication gaps</div>
+          <div class="astep" id="as-4"><i class="ti ti-circle" aria-hidden="true"></i> Generating action plan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Results -->
+    <div class="forge-step" id="step-5">
+      <div class="step-label">Your Interview Readiness Report</div>
+      <div id="level-badge-wrap"></div>
+
+      <div class="score-ring-wrap">
+        <svg class="score-ring-svg" width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="75" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+          <circle id="score-arc" cx="90" cy="90" r="75" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="471" stroke-dashoffset="471"
+            transform="rotate(-90 90 90)" style="transition: stroke-dashoffset 1.5s ease;"/>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#f5a623"/>
+            </linearGradient>
+          </defs>
+          <text x="90" y="82" text-anchor="middle" font-family="Syne" font-size="36" font-weight="800" fill="#f0eff8" id="score-num">0</text>
+          <text x="90" y="102" text-anchor="middle" font-family="DM Sans" font-size="12" fill="#8b8a9e">out of 100</text>
+        </svg>
+      </div>
+
+      <div class="score-dims" id="dims-grid"></div>
+
+      <div style="font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:10px; color:var(--forge-text);">
+        Top Action Items
+      </div>
+      <ul class="action-list" id="action-list"></ul>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="forge-btn-primary" onclick="sendPrompt('Based on my CareerForge interview readiness score, what is a 30-day study plan I should follow?')" style="margin-top:0;">
+          Get 30-Day Plan ↗
+        </button>
+        <button class="forge-btn-ghost" onclick="restartAssessment()">Retake Assessment</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let currentStep = 0;
+let startTime = null;
+let timerInterval = null;
+
+function updateTimer() {
+  if (!startTime) return;
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+  document.getElementById('timer-badge').textContent = `⏱ ${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function startAssessment() {
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+  goStep(1);
+}
+
+function goStep(n) {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step-' + n).classList.add('active');
+  const pct = [0, 15, 40, 65, 80, 100][n] || 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  window.scrollTo(0, 0);
+}
+
+function selectSingle(btn, group) {
+  btn.closest('.option-grid').querySelectorAll('.option-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.setAttribute('data-group', group);
+  });
+  btn.classList.add('selected');
+  btn.setAttribute('data-group', group);
+}
+
+function toggleChip(chip) {
+  chip.classList.toggle('selected');
+}
+
+function getGroupScore(group, scoreMap) {
+  const btn = document.querySelector(`.option-btn.selected[data-group="${group}"]`);
+  if (!btn) return 0;
+  const opts = [...btn.closest('.option-grid').querySelectorAll('.option-btn')];
+  const idx = opts.indexOf(btn);
+  return scoreMap ? scoreMap[idx] : (idx / (opts.length - 1)) * 100;
+}
+
+function countChips() {
+  return document.querySelectorAll('#skills-multi .skill-chip.selected').length;
+}
+
+function computeScores() {
+  const dsaRaw = getGroupScore('dsa-conf', [10, 35, 65, 90]);
+  const projRaw = getGroupScore('projects', [5, 30, 65, 90]);
+  const skillBonus = Math.min(countChips() * 8, 40);
+  const technical = Math.round(Math.min((dsaRaw * 0.5 + projRaw * 0.3 + skillBonus * 0.2), 100));
+
+  const resumeRaw = getGroupScore('resume-q', [5, 30, 60, 90]);
+  const metricsRaw = getGroupScore('resume-metrics', [5, 25, 65, 95]);
+  const resume = Math.round((resumeRaw * 0.55 + metricsRaw * 0.45));
+
+  const commRaw = getGroupScore('comm-conf', [10, 35, 60, 90]);
+  const mockRaw = getGroupScore('mock', [5, 30, 60, 90]);
+  const communication = Math.round((commRaw * 0.6 + mockRaw * 0.4));
+
+  const role = document.getElementById('target-role').value;
+  const stack = document.getElementById('tech-stack').value.trim();
+  const portBonus = (stack.length > 5 ? 20 : 0) + (role ? 15 : 0);
+  const portfolio = Math.round(Math.min(
+    (projRaw * 0.5 + portBonus + (countChips() * 4)), 100
+  ));
+
+  const overall = Math.round(technical * 0.35 + resume * 0.25 + communication * 0.2 + portfolio * 0.2);
+
+  return { overall, technical, resume, communication, portfolio };
+}
+
+function getLevel(score) {
+  if (score < 40) return { label: 'Needs Work', cls: 'beginner', emoji: '🔴' };
+  if (score < 65) return { label: 'Developing', cls: 'intermediate', emoji: '🟡' };
+  return { label: 'Interview Ready', cls: 'advanced', emoji: '🟢' };
+}
+
+function generateActions(scores) {
+  const actions = [];
+  if (scores.technical < 50) actions.push({ priority: 'high', text: '<strong>DSA practice is critical.</strong> Commit to solving 2 LeetCode problems daily. Start with arrays, strings, hashmaps — the most tested topics.' });
+  if (scores.technical >= 50 && scores.technical < 75) actions.push({ priority: 'med', text: '<strong>Push beyond basics.</strong> Target Medium difficulty DSA, and study system design fundamentals (load balancing, caching, databases).' });
+  if (scores.resume < 50) actions.push({ priority: 'high', text: '<strong>Resume overhaul needed.</strong> Add quantified bullets ("Reduced load time by 40%"), remove irrelevant coursework, and trim to 1 page maximum.' });
+  if (scores.resume >= 50 && scores.resume < 75) actions.push({ priority: 'med', text: '<strong>Strengthen resume impact.</strong> Every bullet should answer: what did I do, how, with what result? Add GitHub links to all projects.' });
+  if (scores.communication < 55) actions.push({ priority: 'high', text: '<strong>Practice STAR method daily.</strong> Record yourself answering "Tell me about yourself" and behavioral questions. Aim for 90-second crisp answers.' });
+  if (scores.portfolio < 50) actions.push({ priority: 'med', text: '<strong>Build a visible portfolio.</strong> Deploy at least 2 projects, push clean code to GitHub, and write a README for each. Recruiters check these.' });
+  if (scores.communication >= 55) actions.push({ priority: 'low', text: '<strong>Fine-tune communication.</strong> Do 2 mock interviews on Pramp or with a peer this week. Focus on thinking aloud while solving problems.' });
+  if (scores.technical >= 75) actions.push({ priority: 'low', text: '<strong>You have solid tech depth.</strong> Now focus on system design for senior roles and practice explaining trade-offs clearly.' });
+  if (actions.length < 3) actions.push({ priority: 'med', text: '<strong>Network intentionally.</strong> Connect with 5 people in your target company/role on LinkedIn this week. Referrals 10x interview chances.' });
+  return actions.slice(0, 5);
+}
+
+async function animateAnalysis() {
+  const steps = ['as-1','as-2','as-3','as-4'];
+  for (let i = 0; i < steps.length; i++) {
+    await new Promise(r => setTimeout(r, 600));
+    const el = document.getElementById(steps[i]);
+    el.classList.add('active');
+    el.querySelector('.ti').className = 'ti ti-check';
+    el.classList.add('done');
+  }
+  await new Promise(r => setTimeout(r, 400));
+  showResults();
+}
+
+function showResults() {
+  const scores = computeScores();
+  const level = getLevel(scores.overall);
+
+  document.getElementById('level-badge-wrap').innerHTML = `
+    <div class="level-badge ${level.cls}">${level.emoji} ${level.label}</div>
+  `;
+
+  goStep(5);
+
+  setTimeout(() => {
+    const arc = document.getElementById('score-arc');
+    const circumference = 471;
+    const offset = circumference - (scores.overall / 100) * circumference;
+    arc.style.strokeDashoffset = offset;
+
+    let count = 0;
+    const target = scores.overall;
+    const numEl = document.getElementById('score-num');
+    const interval = setInterval(() => {
+      count = Math.min(count + 2, target);
+      numEl.textContent = count;
+      if (count >= target) clearInterval(interval);
+    }, 25);
+  }, 100);
+
+  const dimColors = {
+    technical: { bar: '#7c3aed', label: 'Technical Skills' },
+    resume: { bar: '#f5a623', label: 'Resume & Portfolio' },
+    communication: { bar: '#22c55e', label: 'Communication' },
+    portfolio: { bar: '#3b82f6', label: 'Portfolio Visibility' },
+  };
+
+  const dimsEl = document.getElementById('dims-grid');
+  dimsEl.innerHTML = '';
+  ['technical','resume','communication','portfolio'].forEach(key => {
+    const score = scores[key];
+    const d = dimColors[key];
+    const tipMap = {
+      technical: score < 50 ? 'Prioritise DSA + projects' : score < 75 ? 'Add system design' : 'Strong foundation',
+      resume: score < 50 ? 'Major overhaul needed' : score < 75 ? 'Add metrics & GitHub' : 'Well-crafted resume',
+      communication: score < 50 ? 'Mock interviews urgent' : score < 75 ? 'Practice STAR method' : 'Confident communicator',
+      portfolio: score < 50 ? 'Deploy & publish projects' : score < 75 ? 'Clean up GitHub' : 'Good visibility',
+    };
+    const el = document.createElement('div');
+    el.className = 'dim-card';
+    el.innerHTML = `
+      <div class="dim-label">${d.label}</div>
+      <div class="dim-score" style="color:${d.bar}">${score}</div>
+      <div class="dim-bar-wrap"><div class="dim-bar" style="width:0%; background:${d.bar}" data-target="${score}"></div></div>
+      <div class="dim-tip">${tipMap[key]}</div>
+    `;
+    dimsEl.appendChild(el);
+    setTimeout(() => {
+      el.querySelector('.dim-bar').style.width = score + '%';
+    }, 200);
+  });
+
+  const actions = generateActions(scores);
+  const listEl = document.getElementById('action-list');
+  listEl.innerHTML = '';
+  actions.forEach(a => {
+    const li = document.createElement('li');
+    li.className = 'action-item ' + a.priority;
+    li.innerHTML = `<div class="action-priority">${a.priority === 'high' ? '🔴 High' : a.priority === 'med' ? '🟡 Medium' : '🟢 Nice to do'}</div><div class="action-text">${a.text}</div>`;
+    listEl.appendChild(li);
+  });
+
+  if (timerInterval) clearInterval(timerInterval);
+}
+
+function runAnalysis() {
+  goStep(4);
+  animateAnalysis();
+}
+
+function restartAssessment() {
+  document.querySelectorAll('.option-btn.selected').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.skill-chip.selected').forEach(b => b.classList.remove('selected'));
+  document.getElementById('target-role').value = '';
+  document.getElementById('year-level').value = '';
+  document.getElementById('tech-stack').value = '';
+  document.getElementById('score-num').textContent = '0';
+  document.getElementById('score-arc').style.strokeDashoffset = '471';
+  document.getElementById('analysis-steps').querySelectorAll('.astep').forEach(el => {
+    el.classList.remove('active','done');
+    el.querySelector('i').className = 'ti ti-circle';
+  });
+  startTime = null;
+  if (timerInterval) clearInterval(timerInterval);
+  document.getElementById('timer-badge').textContent = '⏱ 0:00';
+  goStep(0);
+}
+</script>
